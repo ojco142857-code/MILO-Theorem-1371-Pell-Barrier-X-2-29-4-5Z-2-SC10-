@@ -1,0 +1,35 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB
+Teorema #1371 de MILO (barrera_modular_soluciones_Pell_SC10 — Barrera Constructiva Infinita en #10 SC)
+Fecha local (Honda, Tolima): 2026-12-19
+
+1. Toolchain y entorno:
+   - Lean: leanprover/lean4:v4.36.0 (x86_64-w64-windows-gnu)
+   - Mathlib: v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+   - Paquete Lake / Manifiesto: Teorema1371BarreraPellSC10
+   - Ejecucion en serie: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+2. Resultados de compilacion:
+   - Teorema1371BarreraPellSC10.lean           -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Teorema1371BarreraPellSC10Verificado.lean -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Sin uso de native_decide en ningun modulo.
+
+3. Auditoria de axiomas (#print axioms):
+   - MILO.Teorema1371.barrera_modular_soluciones_Pell_SC10               : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1371Verificado.barrera_modular_soluciones_Pell_SC10     : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1371Verificado.invariante_unimodular_y_recurrencia_18   : [propext]
+   - MILO.Teorema1371Verificado.crecimiento_exponencial_e_inyectividad_1371 : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1371Verificado.coprimalidad_universal_pellSC10          : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1371Verificado.primeros_terminos_y_barrera_1371         : [propext]
+   - MILO.Teorema1371Verificado.teorema_1371_maestro                     : [propext, Classical.choice, Quot.sound]
+
+4. Verificacion independiente en SymPy (aritmetica exacta):
+   - PRUEBAS/verificar_teorema_1371_sympy.py -> TEOREMA_1371_SYMPY_OK
+   - Comprobadas identidades unimodulares, recurrencia de traza 18 y primeros 7 terminos exactos
+     (n = 0..6) con gcd(X_n, Z_n) = 1, 2 | X_n, 29 nmid X_n, 29 nmid Z_n, 5 nmid X_n.
+
+5. Alcance honesto:
+   - Queda certificada incondicionalmente la barrera constructiva infinita sobre X^2 + 29^4 = 5 Z^2
+     cuando gcd(kp + 2 ep, b, c) = 1 en la rama #10 SC.
+   - Permanecen abiertos el cierre de ese regimen con la condicion completa de {p,q}-unidad,
+     el cierre global de N3, el problema 8/9 positivo, un segundo 7/9 distinto de AB1 y el
+     problema general 9/9 estrictamente positivo (omega(E) >= 4).

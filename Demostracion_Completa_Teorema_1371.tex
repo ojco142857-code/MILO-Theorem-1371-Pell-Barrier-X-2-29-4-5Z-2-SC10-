@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#1371 de MILO}\\[6pt]
+\large Barrera Constructiva Infinita de Soluciones Primitivas de $X^2 + 29^4 = 5 Z^2$ (\path{barrera_modular_soluciones_Pell_SC10}), Invariante Unimodular y Coprimalidad Universal}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 19 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, paso a paso y sin omisiones del \textbf{Teorema~\#1371 del Índice Maestro de MILO} (\path{barrera_modular_soluciones_Pell_SC10}), originado en el módulo \path{FORMAL_N3/ViaC_FreyModular_y_CierreParidadSC10_8_103.lean} (líneas 554--639, Sección~8.103), dentro del marco del problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas mágicas iguales y primitividad) y el análisis de la rama \texttt{\#10 SC} en el Nivel~3 ($N_3$).
+
+\begin{theorem}[Enunciado completo del Teorema \#1371 de MILO]
+Sea $\mathrm{pellSC10} : \mathbb{N} \to \mathbb{N} \times \mathbb{N}$ la sucesión definida recursivamente por
+\[
+\mathrm{pellSC10}(0) = (36\,682,\; 16\,409), \qquad (X_{n+1},\, Z_{n+1}) = (9 X_n + 20 Z_n,\; 4 X_n + 9 Z_n).
+\]
+Entonces, para todo $n \in \mathbb{N}$, se verifican simultáneamente:
+\[
+X_n^2 + 29^4 = 5 Z_n^2, \qquad 2 \mid X_n, \qquad X_n < X_{n+1}, \qquad 29 \nmid X_n.
+\]
+\end{theorem}
+
+Acompañan al enunciado principal cinco motores estructurales demostrados íntegramente en los pasos siguientes:
+\begin{enumerate}
+  \item \textbf{Motor 1:} conservación exacta de $X^2 - 5 Z^2$, inversión unimodular y recurrencia lineal de orden~$2$ de traza~$18$ (\path{invariante_unimodular_y_recurrencia_18}).
+  \item \textbf{Motor 2:} paridad impar de $Z_n$, crecimiento exponencial $17 X_n < X_{n+1}$, monotonía estricta e inyectividad global (\path{crecimiento_exponencial_e_inyectividad_1371}).
+  \item \textbf{Motor 3:} coprimalidad universal $\gcd(X_n, Z_n) = 1$, $29 \nmid Z_n$ y $5 \nmid X_n$ para todo $n \in \mathbb{N}$ (\path{coprimalidad_universal_pellSC10}).
+  \item \textbf{Motor 4:} verificación aritmética exacta de los primeros siete términos en SymPy y de $(X_0, Z_0), (X_1, Z_1), (X_2, Z_2)$ en Lean~4 (\path{primeros_terminos_y_barrera_1371}).
+  \item \textbf{Motor 5:} integración unificada en \path{teorema_1371_maestro} y correspondencia formal en Lean~4.36.0 + \texttt{\#print axioms}.
+\end{enumerate}
+
+\paragraph{Delimitación honesta del alcance.}
+Todas las identidades, demostraciones por inducción, cotas de crecimiento, coprimalidad universal y tablas de este documento son incondicionales y están certificados en Lean~4.36.0 + Mathlib sin \texttt{sorry} ni \path{native_decide}. El Teorema~\#1371 demuestra que la ecuación $b_2^2 + r^{4c} = p Z^2$ sin la condición de $\{p, q\}$-unidad sobre $Z$ no puede cerrarse por métodos exclusivamente modulares cuando $\gcd(k_p + 2 e_p, b, c) = 1$; permanecen abiertos el cierre completo de dicho régimen, el cierre global de Nivel~3 ($N_3$), el problema $8/9$ positivo, un segundo $7/9$ distinto de \path{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\section*{Paso 1. Motor 1 — Conservación de la norma cuadrática, inversión unimodular y traza 18}
+
+Consideremos la transformación lineal entera $T(X, Z) = (9 X + 20 Z,\; 4 X + 9 Z)$, asociada a la unidad fundamental $9 + 4\sqrt{5}$ del anillo $\mathbb{Z}[\sqrt{5}]$ (de norma $9^2 - 5 \cdot 4^2 = 81 - 80 = 1$).
+\begin{enumerate}
+  \item \textbf{Invariancia de $X^2 - 5 Z^2$:} Para cualesquiera $X, Z \in \mathbb{Z}$:
+  \begin{align*}
+  (9 X + 20 Z)^2 - 5(4 X + 9 Z)^2 &= (81 X^2 + 360 X Z + 400 Z^2) - (80 X^2 + 360 X Z + 405 Z^2) \\
+  &= X^2 - 5 Z^2.
+  \end{align*}
+  \item \textbf{Inversión unimodular exacta:} Como $\det \bigl(\begin{smallmatrix}9 & 20\\ 4 & 9\end{smallmatrix}\bigr) = 81 - 80 = 1$, la matriz inversa en $\mathrm{SL}_2(\mathbb{Z})$ es $\bigl(\begin{smallmatrix}9 & -20\\ -4 & 9\end{smallmatrix}\bigr)$:
+  \begin{align*}
+  9(9 X + 20 Z) - 20(4 X + 9 Z) &= (81 - 80) X + (180 - 180) Z = X, \\
+  9(4 X + 9 Z) - 4(9 X + 20 Z) &= (36 - 36) X + (81 - 80) Z = Z.
+  \end{align*}
+  \item \textbf{Recurrencia lineal de segundo orden:} Aplicando $T$ dos veces a $(X_n, Z_n)$:
+  \begin{align*}
+  X_{n+2} + X_n &= 9(9 X_n + 20 Z_n) + 20(4 X_n + 9 Z_n) + X_n \\
+  &= 162 X_n + 360 Z_n = 18(9 X_n + 20 Z_n) = 18 X_{n+1}, \\
+  Z_{n+2} + Z_n &= 4(9 X_n + 20 Z_n) + 9(4 X_n + 9 Z_n) + Z_n \\
+  &= 72 X_n + 162 Z_n = 18(4 X_n + 9 Z_n) = 18 Z_{n+1}.
+  \end{align*}
+\end{enumerate}
+
+\section*{Paso 2. Demostración de $X_n^2 + 29^4 = 5 Z_n^2$, $2 \mid X_n$ y $29 \nmid X_n$ (Teorema \#1371)}
+
+\paragraph{Inducción sobre la ecuación diofántica, paridad y positividad.}
+\begin{itemize}
+  \item \textbf{Base ($n = 0$):} Para $(X_0, Z_0) = (36\,682,\, 16\,409)$:
+  \[
+  36\,682^2 + 29^4 = 1\,345\,569\,124 + 707\,281 = 1\,346\,276\,405 = 5 \cdot 269\,255\,281 = 5 \cdot 16\,409^2,
+  \]
+  con $36\,682 = 2 \cdot 18\,341$ par y $X_0, Z_0 > 0$.
+  \item \textbf{Paso inductivo ($n \mapsto n + 1$):} Suponiendo $X_n^2 + 29^4 = 5 Z_n^2$, $2 \mid X_n$ y $X_n, Z_n > 0$: por el Paso~1, $X_{n+1}^2 - 5 Z_{n+1}^2 = X_n^2 - 5 Z_n^2 = -29^4$, es decir $X_{n+1}^2 + 29^4 = 5 Z_{n+1}^2$. Además $X_{n+1} = 9 X_n + 20 Z_n$ es par (suma de dos pares) y $X_{n+1} > 9 X_n > X_n > 0$, $Z_{n+1} > 0$.
+\end{itemize}
+
+\paragraph{Demostración de $29 \nmid X_n$ por descenso inverso.}
+Supongamos por contradicción que $29 \mid X_n$. De $5 Z_n^2 = X_n^2 + 29^4$ resulta $29 \mid 5 Z_n^2$. Como $29$ es primo y $29 \nmid 5$, se sigue $29 \mid Z_n$. Probamos ahora que ningún $k \in \mathbb{N}$ puede verificar $29 \mid X_k \land 29 \mid Z_k$:
+\begin{itemize}
+  \item si $k = 0$, exigiría $29 \mid 36\,682$, falso porque $36\,682 = 29 \cdot 1\,264 + 26$;
+  \item si $k = m + 1$ con $X_{m+1} = 29 k_x$ y $Z_{m+1} = 29 k_z$, la inversión unimodular del Paso~1 da
+  \[
+  X_m = 29(9 k_x - 20 k_z), \qquad Z_m = 29(9 k_z - 4 k_x),
+  \]
+  luego $29 \mid X_m$ y $29 \mid Z_m$, contradiciendo la hipótesis inductiva.
+\end{itemize}
+Por tanto $29 \nmid X_n$ para todo $n \in \mathbb{N}$.
+
+\section*{Paso 3. Motor 2 — Paridad de $Z_n$, crecimiento exponencial $17 X_n < X_{n+1}$ e inyectividad}
+
+\begin{enumerate}
+  \item \textbf{Paridad impar de $Z_n$:} Como $2 \mid X_n$ y $29^4 = 707\,281$ es impar, $5 Z_n^2 = X_n^2 + 29^4 \equiv 1 \pmod 2$. Si $Z_n$ fuese par, $5 Z_n^2$ sería par; por tanto $Z_n \equiv 1 \pmod 2$ para todo $n \in \mathbb{N}$.
+  \item \textbf{Salto exponencial $17 X_n < X_{n+1}$:} Multiplicando $5 Z_n^2 = X_n^2 + 29^4$ por $80$:
+  \[
+  (20 Z_n)^2 = 400 Z_n^2 = 80 X_n^2 + 80 \cdot 29^4 > 64 X_n^2 = (8 X_n)^2,
+  \]
+  de donde $20 Z_n > 8 X_n$ y por tanto $X_{n+1} = 9 X_n + 20 Z_n > 9 X_n + 8 X_n = 17 X_n$. En particular $X_n > 17^n \cdot 36\,682$ crece exponencialmente (con razón asintótica $9 + 4\sqrt{5} \approx 17{,}944$).
+  \item \textbf{Monotonía estricta e inyectividad:} Por inducción sobre $b$, $a < b \implies X_a < X_b$. Si $X_a = X_b$ con $a \ne b$, entonces $a < b$ o $b < a$ daría $X_a < X_b$ o $X_b < X_a$, contradicción. Luego $a = b$.
+\end{enumerate}
+
+\section*{Paso 4. Motor 3 y Motor 4 — Coprimalidad universal $\gcd(X_n, Z_n) = 1$ y tabla exacta}
+
+\begin{enumerate}
+  \item \textbf{No divisibilidad $29 \nmid Z_n$:} Si $29 \mid Z_n$, entonces $29 \mid (5 Z_n^2 - 29^4) = X_n^2$, luego $29 \mid X_n$, contradiciendo el Paso~2.
+  \item \textbf{No divisibilidad $5 \nmid X_n$:} Si $5 \mid X_n$, entonces $X_n^2 \equiv 0 \pmod 5$, mientras $29^4 \equiv (-1)^4 = 1 \pmod 5$, por lo que $X_n^2 + 29^4 \equiv 1 \not\equiv 0 \equiv 5 Z_n^2 \pmod 5$, contradicción.
+  \item \textbf{Primitividad universal $\gcd(X_n, Z_n) = 1$:} Para $n = 0$, el algoritmo de Euclides da $\gcd(36\,682,\, 16\,409) = 1$. En el paso inductivo, sea $g = \gcd(X_{m+1}, Z_{m+1})$ con $X_{m+1} = g a$ y $Z_{m+1} = g b$. Por la inversión unimodular del Paso~1:
+  \[
+  X_m = g(9 a - 20 b), \qquad Z_m = g(9 b - 4 a),
+  \]
+  luego $g \mid X_m$ y $g \mid Z_m$, por lo que $g \mid \gcd(X_m, Z_m) = 1$, y así $g = 1$.
+\end{enumerate}
+
+La Tabla~\ref{tab:demo1371} recoge la verificación exacta de los siete primeros términos de la sucesión (verificados en SymPy en \path{PRUEBAS/verificar_teorema_1371_sympy.py}; $n = 0, 1, 2$ certificados en Lean~4 en \path{primeros_terminos_y_barrera_1371}).
+
+\begin{table}[ht]
+\centering
+\caption{Primeros siete términos exactos de $\mathrm{pellSC10}(n)$ y auditoría de primitividad y residuos.}
+\label{tab:demo1371}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r r r c c c c}
+\hline
+$n$ & $X_n$ & $Z_n$ & $X_n \bmod 2$ & $Z_n \bmod 2$ & $\gcd(X_n, Z_n)$ & $X_n \bmod 29$ \\
+\hline
+$0$ & $36\,682$               & $16\,409$            & $0$ & $1$ & $1$ & $26$ \\
+$1$ & $658\,318$              & $294\,409$           & $0$ & $1$ & $1$ & $18$ \\
+$2$ & $11\,813\,042$          & $5\,282\,953$        & $0$ & $1$ & $1$ & $8$ \\
+$3$ & $211\,976\,438$         & $94\,798\,745$       & $0$ & $1$ & $1$ & $10$ \\
+$4$ & $3\,803\,762\,842$      & $1\,701\,094\,457$   & $0$ & $1$ & $1$ & $27$ \\
+$5$ & $68\,255\,754\,718$     & $30\,524\,901\,481$  & $0$ & $1$ & $1$ & $12$ \\
+$6$ & $1\,224\,799\,822\,082$ & $547\,747\,132\,201$ & $0$ & $1$ & $1$ & $15$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Paso 5. Factorización prima de $Z_0, \dots, Z_3$ y alcance estructural de la barrera}
+
+Para precisar exactamente qué cierra y qué no cierra la ecuación aislada $X^2 + r^{4c} = p Z^2$ en el régimen $\gcd(k_p + 2 e_p, b, c) = 1$ de la rama \texttt{\#10 SC}, factorizamos los cuatro primeros valores $Z_0, Z_1, Z_2, Z_3$ de la sucesión $\mathrm{pellSC10}(n)$ en aritmética exacta (SymPy):
+\begin{align*}
+Z_0 &= 16\,409 = 61 \cdot 269, &
+Z_1 &= 294\,409 = 37 \cdot 73 \cdot 109, \\
+Z_2 &= 5\,282\,953 = 13 \cdot 406\,381, &
+Z_3 &= 94\,798\,745 = 5 \cdot 1\,381 \cdot 13\,729.
+\end{align*}
+Observemos dos hechos estructurales:
+\begin{enumerate}
+  \item Como $5 Z_n^2 = X_n^2 + (29^2)^2$ con $\gcd(X_n, 29) = 1$ (Paso~2), todo divisor primo de $Z_n$ divide a una suma de dos cuadrados coprimos y satisface por tanto $q \equiv 1 \pmod 4$. Todas las soluciones de $\mathrm{pellSC10}(n)$ respetan automáticamente las congruencias locales en $2$, $5$ y $29$, la primitividad $\gcd(X_n, Z_n) = 1$ y la forma $1 \pmod 4$ de los factores primos de $Z_n$.
+  \item Sin embargo, en el sistema completo de la rama \texttt{\#10 SC} de $N_3$, la variable $Z = p^{(k_p + 2 e_p - 1)/2} q^b$ no es un entero arbitrario sino una $\{p, q\}$-unidad (solo admite a lo sumo dos primos distintos $p$ y $q$). Los términos anteriores muestran la proliferación de factores primos adicionales ($\omega(Z_n) \ge 2$ fuera de $\{5\}$), confirmando que cualquier demostración de imposibilidad en el régimen $\gcd = 1$ debe explotar de manera esencial la condición de $\{p, q\}$-unidad sobre $Z$ o ecuaciones auxiliares acopladas del tablero $3 \times 3$.
+\end{enumerate}
+
+\section*{Paso 6. Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Ambos módulos fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{EXIT_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \path{native_decide}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item \path{Teorema1371BarreraPellSC10.lean}: extracto puro del Teorema~\#1371 (\path{barrera_modular_soluciones_Pell_SC10}).
+  \item \path{Teorema1371BarreraPellSC10Verificado.lean}: certifica los cinco motores estructurales (\path{invariante_unimodular_y_recurrencia_18}, \path{crecimiento_exponencial_e_inyectividad_1371}, \path{coprimalidad_universal_pellSC10}, \path{primeros_terminos_y_barrera_1371}) junto con \path{teorema_1371_maestro}.
+\end{itemize}
+
+La Tabla~\ref{tab:axiomas1371} resume todas las declaraciones certificadas y sus axiomas en \texttt{\#print axioms}.
+
+\begin{table}[ht]
+\centering
+\caption{Declaraciones certificadas en Lean~4.36.0 + Mathlib y auditoría \texttt{\#print axioms}.}
+\label{tab:axiomas1371}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.35\linewidth} p{0.33\linewidth} p{0.25\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\path{MILO.Teorema1371.barrera_modular_soluciones_Pell_SC10} & Extracto puro del Teorema~\#1371 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{invariante_unimodular_y_recurrencia_18} & Conservación de $X^2 - 5 Z^2$ y traza $18$ & \texttt{[propext]} \\
+\path{crecimiento_exponencial_e_inyectividad_1371} & $Z_n$ impar, $17 X_n < X_{n+1}$ e inyectividad & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{coprimalidad_universal_pellSC10} & $29 \nmid X_n Z_n$, $5 \nmid X_n$, $\gcd(X_n, Z_n) = 1$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{primeros_terminos_y_barrera_1371} & Valores exactos de $n = 0, 1, 2$ & \texttt{[propext]} \\
+\path{teorema_1371_maestro} & Integración unificada de los motores & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Cierre honesto de alcance.}
+Esta demostración cierra incondicionalmente la barrera constructiva infinita del Teorema~\#1371 sobre $X^2 + 29^4 = 5 Z^2$ y sus cinco motores estructurales. Permanecen abiertos el cierre del régimen $\gcd(k_p + 2 e_p, b, c) = 1$ con la condición completa de $\{p, q\}$-unidad, el cierre global de Nivel~3 ($N_3$), el problema $8/9$ positivo, un segundo $7/9$ distinto de \path{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\end{document}

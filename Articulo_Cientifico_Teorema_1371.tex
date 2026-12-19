@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newenvironment{proof}[1][Demostración]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\title{\textbf{Barrera Constructiva Infinita de Soluciones Primitivas de $X^2 + 29^4 = 5 Z^2$, Recurrencia Unimodular de Traza $18$ y Coprimalidad Universal en la Rama \texttt{\#10 SC} de $N_3$}\\[6pt]
+\large Teorema \#1371 del Índice Maestro de MILO (\path{barrera_modular_soluciones_Pell_SC10})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 19 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se presenta y certifica formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema~\#1371 del Índice Maestro de MILO} (\path{barrera_modular_soluciones_Pell_SC10}), originado en la Sección~8.103 (\path{FORMAL_N3/ViaC_FreyModular_y_CierreParidadSC10_8_103.lean}) dentro del análisis de centros triprimos $N_3$ para el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ de cuadrados perfectos. Mediante la sucesión explícita $(X_n, Z_n) = \mathrm{pellSC10}(n)$ definida por la semilla $(X_0, Z_0) = (36\,682,\, 16\,409)$ y la transformación unimodular $(X_{n+1}, Z_{n+1}) = (9 X_n + 20 Z_n,\, 4 X_n + 9 Z_n)$ de determinante $81 - 80 = 1$, el teorema demuestra incondicionalmente que la ecuación $X^2 + 29^4 = 5 Z^2$ posee infinitas soluciones primitivas estrictamente crecientes con $2 \mid X_n$ y $29 \nmid X_n$. Esto establece una barrera constructiva exacta: ningún método puramente modular aplicado solo a $b_2^2 + r^{4c} = p Z^2$ (sin la restricción de $\{p, q\}$-unidad sobre $Z$) puede producir contradicción cuando $\gcd(k_p + 2 e_p, b, c) = 1$. Junto con el extracto puro se certifican cinco motores estructurales: la conservación de $X^2 - 5 Z^2$ y la recurrencia lineal $X_{n+2} + X_n = 18 X_{n+1}$, el crecimiento exponencial $17 X_n < X_{n+1}$ e inyectividad global, la coprimalidad universal $\gcd(X_n, Z_n) = 1$ junto con $29 \nmid Z_n$ y $5 \nmid X_n$, la tabla exacta de los siete primeros términos verificados en SymPy y Lean~4, y el Teorema Maestro de integración.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados perfectos, Nivel~3 ($N_3$), rama \texttt{\#10 SC}, barrera constructiva, recurrencia unimodular, coprimalidad universal, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El proyecto \textbf{MILO} estudia el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ formados por nueve cuadrados perfectos positivos distintos $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$), primitivos y con las ocho sumas mágicas iguales. Con los Niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) cerrados, la Sección~8.103 investiga la rama \texttt{\#10 SC} del Nivel~3 ($N_3$), donde la ecuación fundamental adopta la forma $b_2^2 + r^{4c} = p^{k_p + 2 e_p} q^{2b}$.
+
+Mientras que el Teorema~\#1370 cierra la reducción a ecuaciones ternarias $(\ell, \ell, 2)$ bajo divisibilidad común $\ell \mid \gcd(k_p + 2 e_p, b, c)$, en el régimen complementario $\gcd(k_p + 2 e_p, b, c) = 1$ (por ejemplo con $k_p + 2 e_p$ impar y $c = 1$) la ecuación se reescribe como $X^2 + r^{4c} = p Z^2$ con $Z = p^{(k_p + 2 e_p - 1)/2} q^b$. El \textbf{Teorema~\#1371} demuestra de forma constructiva que, si se olvida que $Z$ es una $\{p, q\}$-unidad, esta ecuación admite infinitas soluciones enteras primitivas con todas las propiedades locales requeridas ($2 \mid X$, $r \nmid X$, $p \nmid X$, $\gcd(X, Z) = 1$).
+
+\begin{theorem}[Teorema \#1371 de MILO — \path{barrera_modular_soluciones_Pell_SC10}]
+Defínase recursivamente $\mathrm{pellSC10}(0) = (36\,682,\, 16\,409)$ y $\mathrm{pellSC10}(n + 1) = (9 X_n + 20 Z_n,\, 4 X_n + 9 Z_n)$ donde $(X_n, Z_n) = \mathrm{pellSC10}(n)$. Entonces, para todo $n \in \mathbb{N}$:
+\[
+X_n^2 + 29^4 = 5 Z_n^2, \qquad 2 \mid X_n, \qquad X_n < X_{n+1}, \qquad 29 \nmid X_n.
+\]
+\end{theorem}
+
+\paragraph{Delimitación honesta del alcance.}
+El Teorema~\#1371 y los cinco motores certificados en este paquete demuestran de manera incondicional la existencia de infinitas soluciones primitivas de $X^2 + 29^4 = 5 Z^2$ con $2 \mid X_n$, $2 \nmid Z_n$, $29 \nmid X_n Z_n$, $5 \nmid X_n$, $\gcd(X_n, Z_n) = 1$ y $17 X_n < X_{n+1}$, probando que todo cierre del régimen $\gcd(k_p + 2 e_p, b, c) = 1$ en \texttt{\#10 SC} debe utilizar esencialmente la estructura multiplicativa de $\{p, q\}$-unidad de $Z$. Permanecen abiertos el cierre completo de dicho régimen, el cierre global de Nivel~3 ($N_3$), el problema $8/9$ positivo, un segundo $7/9$ distinto de \path{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\section{Motores algebraicos: invariante unimodular, crecimiento exponencial y coprimalidad}
+
+\begin{proposition}[Motor 1 — Invariante unimodular y recurrencia de traza $18$]
+Para cualesquiera enteros $X, Z \in \mathbb{Z}$, escribiendo $X' = 9 X + 20 Z$ y $Z' = 4 X + 9 Z$, se cumplen las identidades exactas:
+\begin{align*}
+(X')^2 - 5 (Z')^2 &= X^2 - 5 Z^2, \\
+9 X' - 20 Z' &= X, \qquad 9 Z' - 4 X' = Z.
+\end{align*}
+En consecuencia, la sucesión $(X_n, Z_n) = \mathrm{pellSC10}(n)$ satisface la recurrencia lineal de orden~$2$:
+\[
+X_{n+2} + X_n = 18 X_{n+1}, \qquad Z_{n+2} + Z_n = 18 Z_{n+1} \qquad (\forall n \in \mathbb{N}).
+\]
+\end{proposition}
+
+\begin{proof}
+Por expansión polinómica directa en $\mathbb{Z}$:
+\begin{align*}
+(9 X + 20 Z)^2 - 5(4 X + 9 Z)^2 &= (81 X^2 + 360 X Z + 400 Z^2) - (80 X^2 + 360 X Z + 405 Z^2) \\
+&= X^2 - 5 Z^2.
+\end{align*}
+Análogamente, $9(9 X + 20 Z) - 20(4 X + 9 Z) = (81 - 80) X = X$ y $9(4 X + 9 Z) - 4(9 X + 20 Z) = (81 - 80) Z = Z$. Como la matriz $M = \bigl(\begin{smallmatrix} 9 & 20 \\ 4 & 9 \end{smallmatrix}\bigr)$ tiene traza $\mathrm{tr}(M) = 18$ y determinante $\det(M) = 1$, su polinomio característico $M^2 - 18 M + I = 0$ implica directamente $X_{n+2} + X_n = 18 X_{n+1}$ y $Z_{n+2} + Z_n = 18 Z_{n+1}$.
+\end{proof}
+
+\begin{proposition}[Motor 2 — Paridad de $Z_n$, crecimiento $17 X_n < X_{n+1}$ e inyectividad]
+Para todo $n \in \mathbb{N}$ se cumplen $Z_n \equiv 1 \pmod 2$ y $17 X_n < X_{n+1}$. En particular, la función $n \mapsto X_n$ es estrictamente creciente ($a < b \implies X_a < X_b$) e inyectiva ($X_a = X_b \implies a = b$).
+\end{proposition}
+
+\begin{proof}
+Como $X_n$ es par y $29^4$ es impar, $5 Z_n^2 = X_n^2 + 29^4$ es impar, lo que fuerza $Z_n$ impar. Además, de $5 Z_n^2 = X_n^2 + 29^4 > X_n^2$ se deduce $(20 Z_n)^2 = 400 Z_n^2 = 80(X_n^2 + 29^4) > 64 X_n^2 = (8 X_n)^2$, luego $20 Z_n > 8 X_n$ y $X_{n+1} = 9 X_n + 20 Z_n > 17 X_n$. Por inducción, $a < b \implies X_a < X_b$, lo cual garantiza la inyectividad global.
+\end{proof}
+
+\begin{proposition}[Motor 3 — Coprimalidad universal $\gcd(X_n, Z_n) = 1$, $29 \nmid Z_n$ y $5 \nmid X_n$]
+Para todo $n \in \mathbb{N}$:
+\[
+29 \nmid X_n, \qquad 29 \nmid Z_n, \qquad 5 \nmid X_n, \qquad \gcd(X_n, Z_n) = 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Si $29 \mid Z_n$, entonces $29 \mid (5 Z_n^2 - 29^4) = X_n^2$, luego $29 \mid X_n$, contradiciendo el Teorema~\#1371. Si $5 \mid X_n$, entonces $0 \equiv 5 Z_n^2 = X_n^2 + 29^4 \equiv 0 + (-1)^4 = 1 \pmod 5$, contradicción. Finalmente, por el Motor~1, todo divisor común $g$ de $X_{n+1}$ y $Z_{n+1}$ divide a $9 X_{n+1} - 20 Z_{n+1} = X_n$ y a $9 Z_{n+1} - 4 X_{n+1} = Z_n$, de donde $\gcd(X_{n+1}, Z_{n+1}) \mid \gcd(X_n, Z_n)$. Por inducción desde $\gcd(36\,682,\, 16\,409) = 1$, resulta $\gcd(X_n, Z_n) = 1$ para todo $n \in \mathbb{N}$.
+\end{proof}
+
+\section{Tabla exacta de los primeros términos y verificación formal en Lean 4}
+
+La Tabla~\ref{tab:pell1371} muestra los siete primeros términos de la sucesión $\mathrm{pellSC10}(n)$ verificados en SymPy (\path{PRUEBAS/verificar_teorema_1371_sympy.py}; los tres primeros certificados explícitamente en el Motor~4 en Lean~4).
+
+\begin{table}[ht]
+\centering
+\caption{Primeros siete términos exactos de la sucesión $\mathrm{pellSC10}(n)$ en $X_n^2 + 29^4 = 5 Z_n^2$.}
+\label{tab:pell1371}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r r r c c c}
+\hline
+$n$ & $X_n$ & $Z_n$ & $\gcd(X_n, Z_n)$ & $X_n \bmod 29$ & $Z_n \bmod 29$ \\
+\hline
+$0$ & $36\,682$            & $16\,409$          & $1$ & $26$ & $24$ \\
+$1$ & $658\,318$           & $294\,409$         & $1$ & $18$ & $1$ \\
+$2$ & $11\,813\,042$       & $5\,282\,953$      & $1$ & $8$  & $23$ \\
+$3$ & $211\,976\,438$      & $94\,798\,745$     & $1$ & $10$ & $7$ \\
+$4$ & $3\,803\,762\,842$   & $1\,701\,094\,457$ & $1$ & $27$ & $16$ \\
+$5$ & $68\,255\,754\,718$  & $30\,524\,901\,481$ & $1$ & $12$ & $20$ \\
+$6$ & $1\,224\,799\,822\,082$ & $547\,747\,132\,201$ & $1$ & $15$ & $25$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Significado de la barrera frente a la condición de $\{p, q\}$-unidad}
+
+La factorización prima exacta de los primeros cuatro valores de $Z_n$ (verificada en SymPy) ilumina el alcance exacto del Teorema~\#1371 dentro de la rama \texttt{\#10 SC}:
+\begin{align*}
+Z_0 &= 16\,409 = 61 \cdot 269, &
+Z_1 &= 294\,409 = 37 \cdot 73 \cdot 109, \\
+Z_2 &= 5\,282\,953 = 13 \cdot 406\,381, &
+Z_3 &= 94\,798\,745 = 5 \cdot 1\,381 \cdot 13\,729.
+\end{align*}
+Dado que $5 Z_n^2 = X_n^2 + (29^2)^2$ es una suma de dos cuadrados coprimos ($\gcd(X_n, 29) = 1$), todo divisor primo de $Z_n$ es necesariamente congruente con $1 \pmod 4$, tal como exige la aritmética de los centros $N_3$. Sin embargo, en la rama real \texttt{\#10 SC} de $N_3$, $Z$ debe ser además una $\{p, q\}$-unidad ($Z = p^{(k_p + 2 e_p - 1)/2} q^b$ con un único primo $q \ne p$). Ninguno de los valores anteriores tiene esa forma (todos acumulan dos o más factores primos distintos ajenos a $p = 5$). Así, el Teorema~\#1371 demuestra rigurosamente que la ecuación $b_2^2 + r^{4c} = p Z^2$ tomada de forma aislada carece de obstrucciones locales o modulares que la cierren cuando $\gcd(k_p + 2 e_p, b, c) = 1$, y obliga a incorporar la estructura de $\{p, q\}$-unidad de $Z$ en todo cierre futuro de este régimen.
+
+Ambos módulos fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}), con \path{EXIT_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~\ref{tab:lean1371} resume las declaraciones certificadas y sus axiomas.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondencia formal en Lean~4.36.0 + Mathlib para el Teorema~\#1371 de MILO.}
+\label{tab:lean1371}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.35\linewidth} p{0.33\linewidth} p{0.25\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\path{MILO.Teorema1371.barrera_modular_soluciones_Pell_SC10} & Extracto puro del Teorema~\#1371 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{invariante_unimodular_y_recurrencia_18} & Conservación de $X^2 - 5 Z^2$ y traza $18$ & \texttt{[propext]} \\
+\path{crecimiento_exponencial_e_inyectividad_1371} & $Z_n$ impar, $17 X_n < X_{n+1}$ e inyectividad & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{coprimalidad_universal_pellSC10} & $29 \nmid X_n Z_n$, $5 \nmid X_n$, $\gcd(X_n, Z_n) = 1$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{primeros_terminos_y_barrera_1371} & Valores exactos de $n = 0, 1, 2$ & \texttt{[propext]} \\
+\path{teorema_1371_maestro} & Integración unificada de los cinco motores & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{milo-8103}
+G.~A.~Rojas Avilés, \emph{Módulo formal \path{FORMAL_N3/ViaC_FreyModular_y_CierreParidadSC10_8_103.lean} (líneas 554--639, Sección~8.103)}, Repositorio MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-indice}
+G.~A.~Rojas Avilés, \emph{Índice Maestro Inmutable de Teoremas de MILO (\path{INDICE_TEOREMAS_MILO.md}, Teorema~\#1371)}, MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-cuaderno}
+G.~A.~Rojas Avilés, \emph{Cuaderno Acumulativo de Investigación MILO y Cuaderno de Teoremas MILO}, ediciones fechadas en \path{PDF/}, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-demo1371}
+G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema~\#1371 de MILO (\path{Demostracion_Completa_Teorema_1371.pdf})}, documento adjunto en este paquete, Honda, Tolima, Colombia, 2026.
+\end{thebibliography}
+
+\end{document}

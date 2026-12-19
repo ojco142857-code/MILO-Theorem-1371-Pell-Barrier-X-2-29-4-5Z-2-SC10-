@@ -1,0 +1,21 @@
+﻿=== VERIFICACION SERIAL LEAN 4.36.0 + MATHLIB — TEOREMA #1371 DE MILO (barrera_modular_soluciones_Pell_SC10) ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+--- [1/2] Compilacion de Teorema1371BarreraPellSC10.lean ---
+'MILO.Teorema1371.barrera_modular_soluciones_Pell_SC10' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1=0
+
+--- [2/2] Compilacion de Teorema1371BarreraPellSC10Verificado.lean ---
+'MILO.Teorema1371Verificado.barrera_modular_soluciones_Pell_SC10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1371Verificado.invariante_unimodular_y_recurrencia_18' depends on axioms: [propext]
+'MILO.Teorema1371Verificado.crecimiento_exponencial_e_inyectividad_1371' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1371Verificado.coprimalidad_universal_pellSC10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1371Verificado.primeros_terminos_y_barrera_1371' depends on axioms: [propext]
+'MILO.Teorema1371Verificado.teorema_1371_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2=0
+
+LEAN_ACTIVOS: 0
